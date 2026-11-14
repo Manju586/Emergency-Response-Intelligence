@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disaster Response Intelligence | Milestone 1</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">MILESTONE 1 · DISASTER DATA & IMPACT ASSESSMENT</p>
+      <h1>Emergency Response Intelligence</h1>
+      <p class="subtitle">Disaster monitoring, impact zones and relief resource inventory</p>
+    </div>
+    <div class="status"><span class="status-dot"></span><span id="apiStatus">Connecting to API…</span></div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <article class="stat-card"><span class="stat-label">Disaster events</span><strong id="eventCount">—</strong><small>Latest feed results</small></article>
+      <article class="stat-card"><span class="stat-label">High impact zones</span><strong id="highCount">—</strong><small>Heuristic severity estimate</small></article>
+      <article class="stat-card"><span class="stat-label">Tracked resource items</span><strong id="resourceCount">—</strong><small>Tracked inventory items</small></article>
+      <article class="stat-card"><span class="stat-label">Last refreshed</span><strong id="lastUpdated">—</strong><small>Local browser time</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><h2>Disaster impact map</h2><p>USGS earthquakes and GDACS events when the feed is available.</p></div>
+        <button class="button secondary" id="refreshBtn">↻ Refresh feeds</button>
+      </div>
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="legend-dot green"></i>Low</span>
+        <span><i class="legend-dot orange"></i>Moderate</span>
+        <span><i class="legend-dot red"></i>High</span>
+        <span class="legend-note">Severity is an educational estimate, not an official emergency classification.</span>
+      </div>
+    </section>
+
+    <section class="two-columns">
+      <section class="panel">
+        <div class="section-heading"><div><h2>Recent disaster events</h2><p>External event feed data</p></div></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Event</th><th>Source</th><th>Severity</th></tr></thead>
+          <tbody id="eventsTable"><tr><td colspan="3">Loading events…</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><h2>Impact zones</h2><p>Zones generated from event location and magnitude / alert level</p></div></div>
+        <div id="zonesList" class="zones-list"><p>Loading impact zones…</p></div>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><h2>Relief resource inventory</h2><p>Add, update or remove supplies available to response teams.</p></div>
+      </div>
+      <form id="resourceForm" class="resource-form">
+        <label>Resource name<input id="resourceName" placeholder="e.g. Food packets" required maxlength="80"></label>
+        <label>Quantity<input id="resourceQuantity" type="number" min="0" step="1" placeholder="e.g. 500" required></label>
+        <label>Unit<input id="resourceUnit" placeholder="packets / litres / kits" required maxlength="30"></label>
+        <label>Depot / location<input id="resourceLocation" placeholder="e.g. Hyderabad" maxlength="100"></label>
+        <button class="button primary" type="submit" id="saveResourceBtn">Add resource</button>
+      </form>
+      <p id="formMessage" class="form-message" role="status"></p>
+      <div class="table-wrap">
+        <table><thead><tr><th>Resource</th><th>Quantity</th><th>Depot / location</th><th>Actions</th></tr></thead>
+        <tbody id="inventoryTable"><tr><td colspan="4">Loading inventory…</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <section class="notice">
+      <strong>Project scope note:</strong> This Milestone 1 prototype demonstrates external disaster-feed ingestion, map visualization, basic zone severity scoring and inventory CRUD. It does not yet use satellite imagery, population rasters, building footprints, NDMA feeds or a PostGIS database. Do not use its estimates for real emergency decisions.
+    </section>
+  </main>
+  <footer>AI-Powered Emergency Response Intelligence Platform · Milestone 1 prototype</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
