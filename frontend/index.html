@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c2d">
+  <title>ERIQ — Emergency Response Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-art">
+    <div class="brand"><span class="brand-mark">E</span><span>ERIQ<small>RESPONSE INTELLIGENCE</small></span></div>
+    <div class="art-copy"><span class="eyebrow">SITUATIONAL AWARENESS · COORDINATION · ACTION</span>
+      <h1>Clarity when<br><em>every second</em><br>matters.</h1>
+      <p>A unified workspace for monitoring hazards, understanding impact and coordinating relief operations.</p>
+      <div class="auth-points"><span>01&nbsp; Monitor events</span><span>02&nbsp; Assess impact</span><span>03&nbsp; Coordinate response</span></div>
+    </div>
+    <div class="art-foot">DESIGNED FOR EMERGENCY RESPONSE TEAMS</div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <div class="mobile-brand brand"><span class="brand-mark">E</span><span>ERIQ<small>RESPONSE INTELLIGENCE</small></span></div>
+      <span class="eyebrow">SECURE WORKSPACE</span><h2 id="authHeading">Welcome back</h2>
+      <p id="authSub" class="muted">Sign in to continue to your response workspace.</p>
+      <div id="authMessage" class="notice hidden"></div>
+      <form id="loginForm" class="stack">
+        <label>Username<input id="loginUsername" autocomplete="username" required placeholder="Your username"></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="btn primary wide">Sign in <span>→</span></button>
+      </form>
+      <form id="registerForm" class="stack hidden">
+        <label>Username<input id="registerUsername" minlength="3" required placeholder="Choose a username"></label>
+        <label>Password<input id="registerPassword" type="password" minlength="6" required placeholder="At least 6 characters"></label>
+        <label>Role<select id="registerRole"><option value="coordinator">Response coordinator</option><option value="analyst">Disaster analyst</option><option value="field_officer">Field officer</option></select></label>
+        <button class="btn primary wide">Create account <span>→</span></button>
+      </form>
+      <p class="switch-auth"><span id="switchLabel">New to ERIQ?</span> <button id="switchAuth" class="text-btn">Create an account</button></p>
+      <p class="tiny muted">Educational decision-support platform. Always verify critical information with official authorities.</p>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><span class="brand-mark">E</span><span>ERIQ<small>RESPONSE INTELLIGENCE</small></span></div>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav id="navigation">
+      <button class="nav-link active" data-page="overview"><i>◫</i>Overview</button>
+      <button class="nav-link" data-page="events"><i>⌁</i>Disaster intelligence</button>
+      <button class="nav-link" data-page="impact"><i>◎</i>Impact assessment</button>
+      <button class="nav-link" data-page="prediction"><i>✳</i>Resource prediction</button>
+      <button class="nav-link" data-page="resources"><i>▤</i>Resource inventory</button>
+      <button class="nav-link" data-page="missions"><i>⌖</i>Field operations</button>
+      <button class="nav-link" data-page="reports"><i>▧</i>Field reports</button>
+      <button class="nav-link" data-page="api"><i>⌘</i>API explorer</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="side-note"><span class="pulse"></span><div><b>Response workspace</b><small>Keep information verified</small></div></div><button id="logout" class="logout">↪ Sign out</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">☰</button>
+      <div><div class="crumb">ERIQ <span>/</span> <b id="crumb">Overview</b></div><h2 id="pageHeading">Emergency overview</h2></div>
+      <div class="top-actions"><div class="connection" id="connection"><span class="pulse"></span> Checking API</div><div class="user-chip"><div class="avatar" id="avatar">U</div><div><b id="userName">User</b><small id="userRole">Coordinator</small></div></div></div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="welcome-row"><div><span class="eyebrow">OPERATIONS SNAPSHOT</span><h1>Good day. Here's your situation room.</h1><p class="muted">A live view of the information currently recorded in this workspace.</p></div><button class="btn secondary" id="refreshAll">↻ Refresh data</button></div>
+      <div class="stat-grid">
+        <article class="stat-card"><div class="stat-top"><span>ASSESSED ZONES</span><span class="stat-icon violet">◎</span></div><strong id="statZones">—</strong><small>Impact assessments saved</small></article>
+        <article class="stat-card"><div class="stat-top"><span>PEOPLE ASSESSED</span><span class="stat-icon blue">♙</span></div><strong id="statPeople">—</strong><small>Across recorded zones</small></article>
+        <article class="stat-card"><div class="stat-top"><span>ACTIVE MISSIONS</span><span class="stat-icon orange">⌖</span></div><strong id="statMissions">—</strong><small>Assigned or in progress</small></article>
+        <article class="stat-card"><div class="stat-top"><span>INVENTORY LINES</span><span class="stat-icon green">▤</span></div><strong id="statResources">—</strong><small>Items across depots</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel span-two"><div class="panel-head"><div><span class="eyebrow">PRIORITY FEED</span><h3>Recent disaster events</h3><p>Recent earthquakes retrieved from the USGS public feed.</p></div><button class="btn small secondary" data-go="events">View all →</button></div><div id="overviewEvents" class="event-list"><div class="empty">Loading events…</div></div></article>
+        <article class="panel"><div class="panel-head"><div><span class="eyebrow">SYSTEM STATUS</span><h3>Platform health</h3></div></div><div id="healthBox" class="health-box">Checking API and database…</div><div class="mini-callout"><b>Decision-support reminder</b><p>Scores and predictions are estimates. Confirm conditions with field teams and official sources.</p></div></article>
+      </div>
+      <article class="panel section-gap">
+        <div class="panel-head"><div><span class="eyebrow">DECISION SUPPORT</span><h3>Operational insights</h3><p>Automatically summarized from records stored in this workspace.</p></div><span class="tag amber">RECORD-BASED</span></div>
+        <div id="insightsGrid" class="insights-grid"><div class="empty">Loading operational insights…</div></div>
+        <p id="insightsNote" class="tiny muted">Insights summarize saved records; they do not verify real-world conditions.</p>
+      </article>
+      <div class="quick-grid"><button class="quick-card" data-go="impact"><span>◎</span><b>Assess an impact zone</b><small>Record hazard and exposure indicators</small><i>→</i></button><button class="quick-card" data-go="prediction"><span>✳</span><b>Estimate relief demand</b><small>Plan food, water, medical and shelter</small><i>→</i></button><button class="quick-card" data-go="missions"><span>⌖</span><b>Assign a field mission</b><small>Track teams and operational progress</small><i>→</i></button></div>
+    </section>
+
+    <section class="page" id="page-events">
+      <div class="page-intro"><span class="eyebrow">SITUATIONAL AWARENESS</span><h1>Disaster intelligence</h1><p>Review recent earthquake activity. Each record includes its source and event time.</p></div>
+      <div class="toolbar"><div><b id="eventMode">USGS feed</b><small id="eventMeta">Waiting for feed response</small></div><button class="btn secondary" id="refreshEvents">↻ Refresh events</button></div>
+      <div id="eventNotice" class="notice info">USGS is an external public feed. If it cannot be reached, the page will show an unavailable state rather than inventing live events.</div>
+      <div id="eventsList" class="event-grid"><div class="empty">Loading…</div></div>
+    </section>
+
+    <section class="page" id="page-impact">
+      <div class="page-intro"><span class="eyebrow">GEOSPATIAL RISK</span><h1>Impact assessment</h1><p>Capture a location and its hazard, building damage, vulnerability and access conditions.</p></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h3>New zone assessment</h3><p>Complete each field using verified observations or clearly labelled estimates.</p></div></div>
+          <form id="impactForm" class="form-grid">
+            <label class="full">Zone name<input id="zoneName" required placeholder="e.g. Riverside Ward"></label>
+            <label>Disaster type<select id="disasterType"><option>Flood</option><option>Earthquake</option><option>Cyclone</option><option>Landslide</option><option>Fire</option><option>Other</option></select></label>
+            <label>Affected population<input id="populationImpact" type="number" min="0" required placeholder="Number of people"></label>
+            <label>Latitude<input id="latitude" type="number" min="-90" max="90" step="any" required placeholder="17.3850"></label>
+            <label>Longitude<input id="longitude" type="number" min="-180" max="180" step="any" required placeholder="78.4867"></label>
+            <label>Hazard intensity <small>0–100</small><input id="hazard" type="number" min="0" max="100" value="55" required></label>
+            <label>Building damage <small>percentage</small><input id="damage" type="number" min="0" max="100" value="20" required></label>
+            <label>Vulnerability index <small>0–1</small><input id="vulnerability" type="number" min="0" max="1" step=".01" value=".5" required></label>
+            <label>Accessibility score <small>0–1 · higher is better</small><input id="accessibility" type="number" min="0" max="1" step=".01" value=".7" required></label>
+            <button class="btn primary full">Calculate and save assessment →</button>
+          </form><div id="impactResult" class="result-box hidden"></div>
+        </article>
+        <article class="panel"><div class="panel-head"><div><h3>Assessed zone map</h3><p>Saved assessments with recorded coordinates.</p></div></div><div id="impactMap" class="map"></div><div class="legend"><span><i class="dot low"></i>Low</span><span><i class="dot moderate"></i>Moderate</span><span><i class="dot high"></i>High</span><span><i class="dot critical"></i>Critical</span></div></article>
+      </div>
+      <article class="panel section-gap"><div class="panel-head"><div><h3>Assessment register</h3><p>Stored impact zones and their calculated severity.</p></div><div class="toolbar-actions"><input id="impactSearch" class="table-search" placeholder="Search zones…"><select id="impactSeverity" class="table-search"><option value="">All severity</option><option>Critical</option><option>High</option><option>Moderate</option><option>Low</option></select><button class="btn small secondary" data-export="impact">↓ CSV</button><button class="btn small secondary" id="refreshImpact">↻ Refresh</button></div></div><div id="impactTable" class="table-wrap"></div></article>
+      <div class="explain"><b>How is the score calculated?</b><p>ERIQ combines hazard intensity (30%), building damage (25%), vulnerability (20%), access risk (15%) and population exposure (10%). The result is a 0–100 decision-support score. It is not an official hazard classification.</p></div>
+    </section>
+
+    <section class="page" id="page-prediction">
+      <div class="page-intro"><span class="eyebrow">AI-ASSISTED PLANNING</span><h1>Resource demand estimation</h1><p>Estimate initial relief requirements from population exposure and operating conditions.</p></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Assessment inputs</h3><p>Use the latest field-verified values available.</p></div></div>
+          <form id="predictionForm" class="form-grid">
+            <label class="full">Affected population<input id="predPopulation" type="number" min="0" required placeholder="e.g. 2500"></label>
+            <label class="full">Severity score <small>0–100</small><input id="predSeverity" type="number" min="0" max="100" value="60" required></label>
+            <label>Vulnerability index <small>0–1</small><input id="predVulnerability" type="number" min="0" max="1" step=".01" value=".5" required></label>
+            <label>Accessibility score <small>0–1 · higher is better</small><input id="predAccessibility" type="number" min="0" max="1" step=".01" value=".7" required></label>
+            <button class="btn primary full">Estimate resource demand →</button>
+          </form>
+        </article>
+        <article class="panel"><div class="panel-head"><div><h3>Estimated requirements</h3><p>Planning figures generated from your inputs.</p></div><span class="tag amber">ESTIMATE</span></div><div id="predictionResult" class="prediction-output"><div class="empty">Enter assessment inputs to generate an estimate.</div></div></article>
+      </div>
+      <div class="explain"><b>How should I interpret this?</b><p>The current baseline uses a transparent rule-based calculation, not a claim of validated AI accuracy. Treat the output as a starting point for planning, then adjust using local consumption standards, stock levels, duration and field reports.</p></div>
+    </section>
+
+    <section class="page" id="page-resources">
+      <div class="page-intro"><span class="eyebrow">SUPPLY READINESS</span><h1>Resource inventory</h1><p>Record relief materials and the depot where each quantity is held.</p></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Add inventory item</h3><p>Use consistent item names and units.</p></div></div><form id="resourceForm" class="form-grid"><label class="full">Resource name<input id="resourceItem" required placeholder="Food packets, water litres…"></label><label>Quantity<input id="resourceQuantity" type="number" min="0" required placeholder="500"></label><label>Depot / location<input id="resourceDepot" required placeholder="District warehouse"></label><button class="btn primary full">Add to inventory →</button></form><div id="resourceMessage"></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Inventory guidance</h3></div></div><div class="guide-list"><div><b>01 · Standardize units</b><p>Store water in litres, food in packets and medical supplies in kits.</p></div><div><b>02 · Keep depot names consistent</b><p>This makes it easier to compare stock held at different locations.</p></div><div><b>03 · Verify before dispatch</b><p>Quantities in ERIQ are user-entered records, not automatic warehouse counts.</p></div></div></article>
+      </div>
+      <article class="panel section-gap"><div class="panel-head"><div><h3>Available stock</h3><p>Current database inventory.</p></div><div class="toolbar-actions"><input id="resourceSearch" class="table-search" placeholder="Search stock or depot…"><button class="btn small secondary" data-export="resources">↓ CSV</button><button class="btn small secondary" id="refreshResources">↻ Refresh</button></div></div><div id="resourceTable" class="table-wrap"></div></article>
+    </section>
+
+    <section class="page" id="page-missions">
+      <div class="page-intro"><span class="eyebrow">FIELD COORDINATION</span><h1>Field operations</h1><p>Create response tasks and keep mission progress visible to the team.</p></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Create a mission</h3><p>Describe the task clearly so assigned teams understand the objective.</p></div></div><form id="missionForm" class="form-grid"><label class="full">Response zone<input id="missionZone" required placeholder="Affected ward or village"></label><label class="full">Assigned team<input id="missionTeam" required placeholder="Medical team A"></label><label class="full">Mission task<textarea id="missionTask" rows="4" required placeholder="Describe the response activity, objective and expected outcome"></textarea></label><button class="btn primary full">Create mission →</button></form><div id="missionMessage"></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Mission status guide</h3></div></div><div class="guide-list"><div><b>Assigned</b><p>Mission created and awaiting team action.</p></div><div><b>In progress</b><p>Team has started the assigned task.</p></div><div><b>Completed</b><p>Team has reported the task as complete.</p></div><div><b>On hold</b><p>Temporarily paused; coordinator review required.</p></div></div></article>
+      </div>
+      <article class="panel section-gap"><div class="panel-head"><div><h3>Mission register</h3><p>Update progress as teams report back.</p></div><div class="toolbar-actions"><input id="missionSearch" class="table-search" placeholder="Search missions…"><select id="missionStatusFilter" class="table-search"><option value="">All statuses</option><option>Assigned</option><option>In Progress</option><option>Completed</option><option>On Hold</option></select><button class="btn small secondary" data-export="missions">↓ CSV</button><button class="btn small secondary" id="refreshMissions">↻ Refresh</button></div></div><div id="missionList" class="mission-list"></div></article>
+    </section>
+
+    <section class="page" id="page-reports">
+      <div class="page-intro"><span class="eyebrow">GROUND TRUTH & FEEDBACK</span><h1>Field reports</h1><p>Capture observations from responders and keep a reviewable record.</p></div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h3>Submit a situation report</h3><p>Include location, time, observed conditions and any urgent needs.</p></div></div><form id="reportForm" class="form-grid"><label class="full">Zone / location<input id="reportZone" required placeholder="Affected area"></label><label class="full">Field observations<textarea id="reportNotes" rows="6" required placeholder="What was observed? How many people are affected? What support is needed?"></textarea></label><button class="btn primary full">Save field report →</button></form><div id="reportMessage"></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Report quality check</h3></div></div><div id="reportQuality" class="health-box">Loading report review…</div><div class="mini-callout"><b>Important</b><p>Completeness scoring checks whether useful fields are present. It does not verify whether a report is true or accurate.</p></div></article>
+      </div>
+      <article class="panel section-gap"><div class="panel-head"><div><h3>Submitted reports</h3><p>Search submitted observations and check their origin.</p></div><div class="toolbar-actions"><input id="reportSearch" class="table-search" placeholder="Search reports…"><button class="btn small secondary" data-export="reports">↓ CSV</button><button class="btn small secondary" id="refreshReports">↻ Refresh</button></div></div><div id="reportList" class="report-list"></div></article>
+    </section>
+
+    <section class="page" id="page-api">
+      <div class="page-intro"><span class="eyebrow">DEVELOPER WORKSPACE</span><h1>API explorer</h1><p>Understand what each API does, what data it expects and how to test it.</p></div>
+      <div class="api-banner"><div><span class="eyebrow">BASE URL</span><h2><code id="apiBase">http://127.0.0.1:8000/api</code></h2><p>All protected endpoints require an access token in the Authorization header.</p></div><a class="btn light" href="/api/docs" target="_blank" rel="noreferrer">Open interactive Swagger docs ↗</a></div>
+      <div class="api-steps"><div><b>01 · Register or sign in</b><p>Use the Authentication section to create an account or receive an access token.</p></div><div><b>02 · Authorize</b><p>In Swagger, click Authorize and enter the token as a Bearer credential.</p></div><div><b>03 · Try an endpoint</b><p>Open an endpoint, choose Try it out, enter the request body and execute.</p></div></div>
+      <div class="panel section-gap"><div class="panel-head"><div><h3>Endpoint directory</h3><p>Plain-language guide to the main API routes.</p></div><span class="tag green">API v2.0</span></div><div id="endpointDirectory" class="endpoint-list"></div></div>
+      <div class="panel section-gap"><div class="panel-head"><div><h3>Example: create an impact zone</h3><p>Send JSON to POST /api/impact-zones with a valid Bearer token.</p></div><button class="btn small secondary" id="copyExample">Copy JSON</button></div><pre class="code-sample" id="impactExample">{
+  "zone_name": "Riverside Ward",
+  "disaster_type": "Flood",
+  "latitude": 17.385,
+  "longitude": 78.487,
+  "affected_population": 2500,
+  "hazard_intensity": 65,
+  "building_damage_pct": 20,
+  "vulnerability_index": 0.55,
+  "accessibility_score": 0.7
+}</pre></div>
+      <div class="explain"><b>Response codes</b><p><code>200</code> request successful · <code>201</code> resource created where applicable · <code>401</code> sign in or provide a valid token · <code>404</code> requested record not found · <code>422</code> input validation failed · <code>500</code> unexpected server error.</p></div>
+    </section>
+    <footer class="footer">ERIQ · Emergency Response Intelligence <span>Decision support for learning and demonstration. Verify all operational decisions with authorized authorities.</span></footer>
+  </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
